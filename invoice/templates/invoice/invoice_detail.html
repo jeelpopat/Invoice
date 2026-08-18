@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %} Invoice billing system {% endblock %}
+
+{% block content %}
+
+<a href="{% url 'invoice:invoice_create' %}" class="btn btn-primary mb-3">Create New Invoice</a>
+<a href="{% url 'invoice:invoice_list' %}" class="btn btn-secondary mb-3">View All Invoices</a>
+
+{% endblock %}  

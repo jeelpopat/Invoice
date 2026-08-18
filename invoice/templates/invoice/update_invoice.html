@@ -1,0 +1,21 @@
+<h1>Update Invoice</h1>
+
+<form method="post">
+    {% csrf_token %}
+
+    <label>Invoice Number</label>
+    <input
+        type="text"
+        name="invoice_number"
+        value="{{ invoice.invoice_number }}"
+    >
+
+    <label>Customer Name</label>
+    <input
+        type="text"
+        name="customer_name"
+        value="{{ invoice.customer_name }}"
+    >
+
+    <button type="submit">Update Invoice</button>
+</form>
