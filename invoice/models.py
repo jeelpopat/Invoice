@@ -8,5 +8,8 @@ class invoice(models.Model):
     is_paid = models.BooleanField(default=False)
     note = models.TextField(blank=True, null=True)
 
+    class Meta:
+        ordering = ['-date']
+
     def __str__(self):
         return f"Invoice {self.invoice_number} - {self.customer_name}"

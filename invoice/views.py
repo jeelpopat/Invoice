@@ -1,58 +1,48 @@
-from django.shortcuts import get_object_or_404, redirect, render
-from django.views.generic import TemplateView, DetailView
+from django.urls import reverse_lazy
+from django.views.generic import TemplateView, ListView, DetailView, CreateView, UpdateView, DeleteView
 from .models import invoice
+from .forms import InvoiceForm
 
-def create_invoice(request):
-    if request.method == "POST":
-        invoice.objects.create(
-            invoice_number=request.POST.get("invoice_number"),
-            customer_name=request.POST.get("customer_name"),
-            amount=request.POST.get("amount") or 0.00,
-            note=request.POST.get("note", ""),
-            is_paid=request.POST.get("is_paid") == "on"
-        )
-        return redirect('invoice:invoice_list')
-    return render(request, 'invoice/invoice_form.html')
+def home(request):
+    return render(request, 'home.html')
 
-def show_one_invoice(request, pk):
-    invoice_obj = get_object_or_404(invoice, pk=pk)
-    return render(request, 'invoice/invoice_detail.html', {'invoice': invoice_obj})
-
-def show_unpaid_invoices(request):
-    unpaid_invoices = invoice.objects.filter(is_paid=False)
-    return render(request, 'invoice/invoice_list.html', {'unpaid_invoices': unpaid_invoices})
-
-def mark_as_paid(request, pk):
-    invoice.objects.filter(pk=pk).update(is_paid=True)
-    return redirect('invoice:invoice_list')
-
-def show_invoice(request):
-    all_invoices = invoice.objects.all()
-    return render(request, 'invoice/invoice_list.html', {'all_invoices': all_invoices})
-
-def update_invoice(request, pk):
-    invoice_obj = get_object_or_404(invoice, pk=pk)
-    if request.method == "POST":
-        invoice_obj.invoice_number = request.POST.get("invoice_number")
-        invoice_obj.customer_name = request.POST.get("customer_name")
-        invoice_obj.amount = request.POST.get("amount") or 0.00
-        invoice_obj.note = request.POST.get("note", "")
-        invoice_obj.is_paid = request.POST.get("is_paid") == "on"
-        invoice_obj.save()
-        return redirect('invoice:invoice_list')
-    return render(request, "invoice/invoice_form.html", {"invoice": invoice_obj})
-
-def delete_invoice(request, pk):
-    invoice_obj = get_object_or_404(invoice, pk=pk)
-    if request.method == "POST":
-        invoice_obj.delete()
-        return redirect('invoice:invoice_list')
-    return render(request, "invoice/delete_invoice.html", {"invoice": invoice_obj})
 
 class HomePageView(TemplateView):
     template_name = "home.html"
+
+class InvoiceListView(ListView):
+    model = invoice
+    template_name = 'invoice/invoice_list.html'
+    context_object_name = 'all_invoices'
+
+class UnpaidInvoiceListView(ListView):
+    model = invoice
+    template_name = 'invoice/invoice_list.html'
+    context_object_name = 'unpaid_invoices'
+
+    def get_queryset(self):
+        return invoice.objects.filter(is_paid=False)
 
 class InvoiceDetailView(DetailView):
     model = invoice
     template_name = 'invoice/invoice_detail.html'
     context_object_name = 'invoice'
+
+class InvoiceCreateView(CreateView):
+    model = invoice
+    form_class = InvoiceForm
+    template_name = 'invoice/invoice_form.html'
+    success_url = reverse_lazy('invoice:invoice_list')
+
+class InvoiceUpdateView(UpdateView):
+    model = invoice
+    form_class = InvoiceForm
+    template_name = 'invoice/invoice_form.html'
+    success_url = reverse_lazy('invoice:invoice_list')
+
+class InvoiceDeleteView(DeleteView):
+    model = invoice
+    template_name = 'invoice/delete_invoice.html'
+    success_url = reverse_lazy('invoice:invoice_list')
+    context_object_name = 'invoice'
+
